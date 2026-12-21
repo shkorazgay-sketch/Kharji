@@ -165,12 +165,12 @@ return head(`<button class="ib" onclick="showArch=!showArch;draw()" style="width
 ${l.length?l.map(x=>`<div class="card dp"><div class="top2"><b>${x.t==='g'?'↑':'↓'} ${esc(x.who)}</b><b class="${x.t==='g'?'inc':'exp'}">${fmt(x.a)}</b></div><small>${x.d}${x.n?' · '+esc(x.n):''}</small><div class="prog"><i style="width:${x.p/x.a*100}%"></i></div><small>${T('paid')}: ${fmt(x.p)} · ${T('remain')}: ${fmt(rem(x))}</small><div class="mini"><button onclick="payDebt('${x.id}')">${T('pay')}</button><button onclick="arcDebt('${x.id}')">${T('arch')}</button><button onclick="delDebt('${x.id}')" class="exp">${T('del')}</button></div></div>`).join(''):`<div class="empty"><span>📂</span>${T('noDebt')}</div>`}
 <div class="h">${T('bal')}</div><div class="card row" style="margin-top:6px"><span></span><b class="${g-b>=0?'inc':'exp'}">${fmt(g-b)}</b></div><button class="fab" onclick="addDebt()">+</button>`}
 function vSet(){const a=A();
-return head()+`<div class="h">${T('accs')}</div><div class="card">${S.accs.map(x=>`<div class="row" onclick="S.cur='${x.id}';save();draw()" style="cursor:pointer"><span>${x.id===S.cur?'✅ ':''}${esc(x.name)}</span></div>`).join('')}<button class="btn g" style="width:100%;margin-top:8px" onclick="addAcc()">+ ${T('newAcc')}</button></div>
+return head()+(user?`<div class="acts" style="margin:0 0 6px"><button class="btn g" onclick="logout()">چوونەدەرەوە</button></div>`:'')+`<div class="h">${T('accs')}</div><div class="card">${S.accs.map(x=>`<div class="row" onclick="S.cur='${x.id}';save();draw()" style="cursor:pointer"><span>${x.id===S.cur?'✅ ':''}${esc(x.name)}</span><button class="del" onclick="event.stopPropagation();delAcc('${x.id}')">🗑</button></div>`).join('')}<button class="btn g" style="width:100%;margin-top:8px" onclick="addAcc()">+ ${T('newAcc')}</button></div>
 <div class="h">${T('lang')}</div><div class="seg" style="margin-top:8px">${Object.keys(L).map(k=>`<button class="${S.lang===k?'on':''}" onclick="S.lang='${k}';save();draw()">${L[k].name}</button>`).join('')}</div>
 <div class="h">${T('mode')}</div>${[['exp','🧾','mExp'],['both','◐','mBoth'],['debts','🤝','mDebt']].map(([k,i,t])=>`<button class="opt ${S.mode===k?'on':''}" onclick="S.mode='${k}';page=pages()[0];save();draw()"><span style="font-size:26px">${i}</span><span><b>${T(t)}</b><small>${T(t+'D')}</small></span></button>`).join('')}
 <div class="h">${T('theme')}</div><div class="themes">${TH.map(t=>`<div class="th ${S.theme===t[0]?'on':''}" style="background:linear-gradient(135deg,${t[1]},${t[2]})" onclick="S.theme='${t[0]}';save();draw()">${t[3]}</div>`).join('')}</div>
 <div class="h">${T('dark')}</div><div class="seg" style="margin-top:8px">${[['auto','auto'],['light','light'],['dark','darkk']].map(([k,t])=>`<button class="${S.dark===k?'on':''}" onclick="S.dark='${k}';save();draw()">${T(t)}</button>`).join('')}</div>
-${user?`<button class="btn g" style="width:100%;margin-top:18px" onclick="logout()">${esc((user.email||'').split('@')[0])} · چوونەدەرەوە</button>`:''}<div class="h">${T('feat')}</div><div class="card">${T('f').map(x=>`<div class="row"><span>✔️ ${x}</span></div>`).join('')}</div>`}
+${user?`<button class="btn g" style="width:100%;margin-top:18px" onclick="logout()">${esc((user.email||'').split('@')[0])} · چوونەدەرەوە</button>`:''}${user?`<button class="btn e" style="width:100%;margin-top:10px" onclick="delUser()">سڕینەوەی هەژماری من</button>`:''}<div class="h">${T('feat')}</div><div class="card">${T('f').map(x=>`<div class="row"><span>✔️ ${x}</span></div>`).join('')}</div>`}
 const V={home:vHome,rep:vRep,cats:vCats,debt:vDebt,set:vSet};
 function draw(){ensureView();apply();const p=pages();if(!p.includes(page))page=p[0];
 document.getElementById('app').innerHTML=V[page]()+(page==='home'?'':'')+`<nav class="glass">${p.map(k=>`<button class="${k===page?'on':''}" onclick="page='${k}';q='';draw();scrollTo(0,0)"><span>${NAV[k][0]}</span>${T(NAV[k][1])}</button>`).join('')}</nav>`}
@@ -195,7 +195,32 @@ function openCalc(){calc='';sheet(`<div class="scr" id="cs">0</div><div class="c
 function cp(k){if(k==='='){try{calc=String(+(Function('"use strict";return ('+(calc||'0')+')')()).toFixed(6))}catch(e){calc=''}}else calc+=k;cs.textContent=calc||'0'}
 function authDraw(){apply();document.getElementById('app').innerHTML=`<div style="min-height:80vh;display:grid;place-items:center"><div class="card" style="width:100%;max-width:380px;text-align:center"><div class="av" style="margin:0 auto 10px;width:64px;height:64px;font-size:30px">💰</div><h2>خەرجەکانم</h2><div class="seg" style="margin:16px 0"><button class="${amode==='in'?'on':''}" onclick="amode='in';aerr='';authDraw()">چوونەژوورەوە</button><button class="${amode==='up'?'on':''}" onclick="amode='up';aerr='';authDraw()">هەژماری نوێ</button></div><input class="in" id="ae" type="text" autocomplete="username" autocapitalize="none" placeholder="ناوی بەکارهێنەر (بە ئینگلیزی)" dir="ltr"><input class="in" id="ap" type="password" placeholder="وشەی نهێنی" dir="ltr"><div class="exp" style="min-height:22px;font-size:13px">${aerr}</div><button class="btn" style="width:100%" onclick="doAuth()">${amode==='in'?'چوونەژوورەوە':'دروستکردنی هەژمار'}</button></div></div>`}
 async function doAuth(){const n=ae.value.trim().toLowerCase();if(!/^[a-z0-9._-]{3,20}$/.test(n)||/^\.|\.$|\.\./.test(n)){aerr='ناوی بەکارهێنەر: ٣ تا ٢٠ پیت یان ژمارەی ئینگلیزی';return authDraw()}const em=n+'@khargakanm.app';try{amode==='in'?await au.signInWithEmailAndPassword(em,ap.value):await au.createUserWithEmailAndPassword(em,ap.value)}catch(e){aerr=({'auth/invalid-credential':'ناوی بەکارهێنەر یان وشەی نهێنی هەڵەیە','auth/email-already-in-use':'ئەم ناوە پێشتر گیراوە','auth/weak-password':'وشەی نهێنی دەبێت لانی کەم ٦ پیت بێت'})[e.code]||'هەڵەیەک ڕوویدا';authDraw()}}
-const logout=()=>au&&au.signOut();
+async function logout(){if(!au)return;clearTimeout(timer);chain=chain.then(flush);await chain;await au.signOut()}
+async function delAcc(id){const ac=S.accs.find(a=>a.id===id);if(!ac)return;
+ if(S.accs.length<2)return toast('ناتوانیت تەنها هەژماری کۆتایی بسڕیتەوە');
+ if(!confirm('هەژماری «'+ac.name+'» و هەموو داتاکانی دەسڕێتەوە. دڵنیایت؟'))return;
+ if(db&&user){clearTimeout(timer);chain=chain.then(flush);await chain;
+  try{const snap=await db.collection('users').doc(user.uid).collection('items').where('acc','==',id).get();
+   const ds=snap.docs;for(let i=0;i<ds.length;i+=450){const b=db.batch();ds.slice(i,i+450).forEach(d=>b.delete(d.ref));await b.commit()}
+  }catch(e){return toast('سڕینەوە سەرنەکەوت')}}
+ S.accs=S.accs.filter(a=>a.id!==id);
+ if(S.cur===id)S.cur=S.accs[0].id;
+ synced=itemsOf();
+ [...loaded].forEach(k=>{if(k.startsWith(id+'|'))loaded.delete(k)});
+ save();draw();toast('هەژمارەکە سڕایەوە');}
+async function delUser(){if(!user||!db)return;
+ const pw=prompt('وشەی نهێنیت بنووسە بۆ پشتڕاستکردنەوە');if(!pw)return;
+ try{await user.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(user.email,pw))}catch(e){return toast('وشەی نهێنی هەڵەیە')}
+ if(!confirm('هەژمارەکەت بە تەواوی و هەموو داتاکانت دەسڕێتەوە، و ناگەڕێتەوە. دڵنیایت؟'))return;
+ clearTimeout(timer);await chain;
+ try{const col=db.collection('users').doc(user.uid);
+  const ds=(await col.collection('items').get()).docs;
+  for(let i=0;i<ds.length;i+=450){const b=db.batch();ds.slice(i,i+450).forEach(d=>b.delete(d.ref));await b.commit()}
+  await col.delete();
+  localStorage.removeItem(KEY+user.uid);
+  await user.delete();
+ }catch(e){return toast('سڕینەوە سەرنەکەوت')}
+ synced=new Map();lastMeta='';loaded=new Set();}
 const ymOf=(y,m)=>y+'-'+String(m+1).padStart(2,'0');
 const ymNow=()=>{const d=new Date();return ymOf(d.getFullYear(),d.getMonth())};
 const ymList=(a,b)=>{const o=[];let y=+a.slice(0,4),m=+a.slice(5,7)-1;const e=+b.slice(0,4)*12+(+b.slice(5,7)-1);while(y*12+m<=e){o.push(ymOf(y,m));if(++m>11){m=0;y++}}return o};
