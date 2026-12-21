@@ -2,11 +2,11 @@
 <html lang="ckb" dir="rtl" data-theme="mint" data-dark="light">
 <head>
 <meta charset="utf-8">
-<title>خەرجەکانم</title>
+<title>خەرجیەکانم</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1fa39c">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="خەرجەکانم">
+<meta name="apple-mobile-web-app-title" content="خەرجیەکانم">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="Kurdish Sorani expense and income tracker with categories, debts (lent and borrowed), monthly reports, multiple accounts, many colour themes, light and dark mode, and a floating glass bottom bar. Similar to a personal finance or budget app.">
@@ -193,7 +193,7 @@ function delDebt(id){const a=A();a.debts=a.debts.filter(d=>d.id!==id);save();dra
 function addAcc(){sheet(`<h3>${T('newAcc')}</h3><label>${T('name')}</label><input class="in" id="an"><div class="acts"><button class="btn g" onclick="close()">${T('cancel')}</button><button class="btn" onclick="const n=an.value.trim();if(!n)return;const a=newAcc(n);S.accs.push(a);S.cur=a.id;save();close();draw()">${T('save')}</button></div>`)}
 function openCalc(){calc='';sheet(`<div class="scr" id="cs">0</div><div class="calc">${['7','8','9','/','4','5','6','*','1','2','3','-','0','.','=','+'].map(k=>`<button class="${'/*-+='.includes(k)?'o':''}" onclick="cp('${k}')">${k==='*'?'×':k==='/'?'÷':k}</button>`).join('')}<button style="grid-column:span 4" onclick="calc='';cs.textContent='0'">C</button></div>`)}
 function cp(k){if(k==='='){try{calc=String(+(Function('"use strict";return ('+(calc||'0')+')')()).toFixed(6))}catch(e){calc=''}}else calc+=k;cs.textContent=calc||'0'}
-function authDraw(){apply();document.getElementById('app').innerHTML=`<div style="min-height:80vh;display:grid;place-items:center"><div class="card" style="width:100%;max-width:380px;text-align:center"><div class="av" style="margin:0 auto 10px;width:64px;height:64px;font-size:30px">💰</div><h2>خەرجەکانم</h2><div class="seg" style="margin:16px 0"><button class="${amode==='in'?'on':''}" onclick="amode='in';aerr='';authDraw()">چوونەژوورەوە</button><button class="${amode==='up'?'on':''}" onclick="amode='up';aerr='';authDraw()">هەژماری نوێ</button></div><input class="in" id="ae" type="text" autocomplete="username" autocapitalize="none" placeholder="ناوی بەکارهێنەر (بە ئینگلیزی)" dir="ltr"><input class="in" id="ap" type="password" placeholder="وشەی نهێنی" dir="ltr"><div class="exp" style="min-height:22px;font-size:13px">${aerr}</div><button class="btn" style="width:100%" onclick="doAuth()">${amode==='in'?'چوونەژوورەوە':'دروستکردنی هەژمار'}</button></div></div>`}
+function authDraw(){apply();document.getElementById('app').innerHTML=`<div style="min-height:80vh;display:grid;place-items:center"><div class="card" style="width:100%;max-width:380px;text-align:center"><div class="av" style="margin:0 auto 10px;width:64px;height:64px;font-size:30px">💰</div><h2>خەرجیەکانم</h2><div class="seg" style="margin:16px 0"><button class="${amode==='in'?'on':''}" onclick="amode='in';aerr='';authDraw()">چوونەژوورەوە</button><button class="${amode==='up'?'on':''}" onclick="amode='up';aerr='';authDraw()">هەژماری نوێ</button></div><input class="in" id="ae" type="text" autocomplete="username" autocapitalize="none" placeholder="ناوی بەکارهێنەر (بە ئینگلیزی)" dir="ltr"><input class="in" id="ap" type="password" placeholder="وشەی نهێنی" dir="ltr"><div class="exp" style="min-height:22px;font-size:13px">${aerr}</div><button class="btn" style="width:100%" onclick="doAuth()">${amode==='in'?'چوونەژوورەوە':'دروستکردنی هەژمار'}</button></div></div>`}
 async function doAuth(){const n=ae.value.trim().toLowerCase();if(!/^[a-z0-9._-]{3,20}$/.test(n)||/^\.|\.$|\.\./.test(n)){aerr='ناوی بەکارهێنەر: ٣ تا ٢٠ پیت یان ژمارەی ئینگلیزی';return authDraw()}const em=n+'@khargakanm.app';try{amode==='in'?await au.signInWithEmailAndPassword(em,ap.value):await au.createUserWithEmailAndPassword(em,ap.value)}catch(e){aerr=({'auth/invalid-credential':'ناوی بەکارهێنەر یان وشەی نهێنی هەڵەیە','auth/email-already-in-use':'ئەم ناوە پێشتر گیراوە','auth/weak-password':'وشەی نهێنی دەبێت لانی کەم ٦ پیت بێت'})[e.code]||'هەڵەیەک ڕوویدا';authDraw()}}
 async function logout(){if(!au)return;clearTimeout(timer);chain=chain.then(flush);await chain;await au.signOut()}
 async function delAcc(id){const ac=S.accs.find(a=>a.id===id);if(!ac)return;
