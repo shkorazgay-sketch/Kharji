@@ -95,8 +95,24 @@ const FB={apiKey:'AIzaSyAY0aLzR1AcAOub0qt1a9LIuYm_cJ3uXYg',authDomain:'khargakan
 const live=FB.apiKey!=='YOUR_API_KEY';
 let S,UID='local',db=null,au=null,user=null,timer,amode='in',aerr='';
 const defaults=n=>{const a=newAcc(n||'shko');return{accs:[a],cur:a.id,lang:'ku',mode:'both',theme:'mint',dark:'auto'}};
+const uid_=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+let synced=new Map(),lastMeta='',chain=Promise.resolve();
+const itemsOf=()=>{const m=new Map();S.accs.forEach(a=>{a.tx.forEach(t=>m.set(t.id,{acc:a.id,k:'t',v:JSON.stringify(t)}));a.debts.forEach(d=>m.set(d.id,{acc:a.id,k:'d',v:JSON.stringify(d)}))});return m};
+const metaOf=()=>JSON.stringify({...S,accs:S.accs.map(a=>({id:a.id,name:a.name,cats:a.cats}))});
+async function flush(){if(!db||!user)return;
+ const col=db.collection('users').doc(user.uid),items=col.collection('items');
+ try{
+  const meta=metaOf(),cur=itemsOf();
+  let batch=db.batch(),n=0;
+  const add=async(op)=>{op();if(++n>=450){await batch.commit();batch=db.batch();n=0}};
+  if(meta!==lastMeta)await add(()=>batch.set(col,{meta,data:firebase.firestore.FieldValue.delete()},{merge:true}));
+  for(const [id,it] of cur){const o=synced.get(id);if(!o||o.v!==it.v||o.acc!==it.acc)await add(()=>batch.set(items.doc(id),it))}
+  for(const id of synced.keys())if(!cur.has(id))await add(()=>batch.delete(items.doc(id)));
+  if(n)await batch.commit();
+  lastMeta=meta;synced=cur;
+ }catch(e){toast('هاوکاتکردن سەرنەکەوت')}}
 const save=()=>{try{localStorage.setItem(KEY+UID,JSON.stringify(S))}catch(e){}
-if(db&&user){clearTimeout(timer);timer=setTimeout(()=>db.collection('users').doc(user.uid).set({data:JSON.stringify(S),t:Date.now()}).catch(()=>toast('هاوکاتکردن سەرنەکەوت')),600)}};
+if(db&&user){clearTimeout(timer);timer=setTimeout(()=>{chain=chain.then(flush)},400)}};
 S=defaults();
 const A=()=>S.accs.find(a=>a.id===S.cur)||S.accs[0];
 const T=k=>(L[S.lang]||L.ku)[k];
@@ -154,7 +170,7 @@ function draw(){apply();const p=pages();if(!p.includes(page))page=p[0];
 document.getElementById('app').innerHTML=V[page]()+(page==='home'?'':'')+`<nav class="glass">${p.map(k=>`<button class="${k===page?'on':''}" onclick="page='${k}';q='';draw();scrollTo(0,0)"><span>${NAV[k][0]}</span>${T(NAV[k][1])}</button>`).join('')}</nav>`}
 function addTx(t){const cs=A().cats.filter(c=>c.t===t);
 sheet(`<h3>${T(t==='i'?'inc':'exp')}</h3><label>${T('amt')}</label><input class="in" id="fa" type="number" inputmode="numeric" autofocus><label>${T('cat')}</label><select class="in" id="fc">${cs.map(c=>`<option value="${c.id}">${c.e} ${esc(c.n)}</option>`).join('')}</select><label>${T('date')}</label><input class="in" id="fd" type="date" value="${ymd(now)}"><label>${T('note')}</label><input class="in" id="fn"><div class="acts"><button class="btn g" onclick="close()">${T('cancel')}</button><button class="btn ${t}" onclick="saveTx('${t}')">${T('save')}</button></div>`)}
-function saveTx(t){const a=+fa.value;if(!a||a<=0)return fa.focus();A().tx.push({id:'t'+Date.now(),t,a,c:fc.value,d:fd.value,n:fn.value.trim()});save();close();draw()}
+function saveTx(t){const a=+fa.value;if(!a||a<=0)return fa.focus();A().tx.push({id:uid_(),t,a,c:fc.value,d:fd.value,n:fn.value.trim()});save();close();draw()}
 function delTx(id){const a=A();a.tx=a.tx.filter(t=>t.id!==id);save();draw()}
 let pc=COL[0],pe=EMO[0];
 function addCat(){pc=COL[0];pe=EMO[0];sheet(`<h3>${T('newCat')}</h3><label>${T('name')}</label><input class="in" id="cn"><label>${T('color')}</label><div class="sw">${COL.map((c,k)=>`<i style="background:${c}" class="${k?'':'on'}" onclick="pc='${c}';pick(this)"></i>`).join('')}</div><label>${T('icon')}</label><div class="sw ems">${EMO.map((e,k)=>`<i class="${k?'':'on'}" onclick="pe='${e}';pick(this)">${e}</i>`).join('')}</div><div class="acts"><button class="btn g" onclick="close()">${T('cancel')}</button><button class="btn" onclick="saveCat()">${T('save')}</button></div>`)}
@@ -163,7 +179,7 @@ function saveCat(){const n=cn.value.trim();if(!n)return cn.focus();A().cats.push
 function delCat(id){const a=A();a.cats=a.cats.filter(c=>c.id!==id);save();draw()}
 function addDebt(){sheet(`<h3>${T('debt')}</h3><div class="seg" style="margin-bottom:12px"><button id="dg" class="on" onclick="dt='g';dg.className='on';db.className=''">${T('lend')}</button><button id="db" onclick="dt='b';db.className='on';dg.className=''">${T('borrow')}</button></div><label>${T('person')}</label><input class="in" id="dw"><label>${T('amt')}</label><input class="in" id="da" type="number" inputmode="numeric"><label>${T('note')}</label><input class="in" id="dn"><div class="acts"><button class="btn g" onclick="close()">${T('cancel')}</button><button class="btn" onclick="saveDebt()">${T('save')}</button></div>`);dt='g'}
 let dt='g';
-function saveDebt(){const a=+da.value,w=dw.value.trim();if(!a||!w)return(w?da:dw).focus();A().debts.push({id:'d'+Date.now(),t:dt,who:w,a,p:0,n:dn.value.trim(),d:ymd(now),ar:0});save();close();draw()}
+function saveDebt(){const a=+da.value,w=dw.value.trim();if(!a||!w)return(w?da:dw).focus();A().debts.push({id:uid_(),t:dt,who:w,a,p:0,n:dn.value.trim(),d:ymd(now),ar:0});save();close();draw()}
 function payDebt(id){sheet(`<h3>${T('pay')}</h3><label>${T('amt')}</label><input class="in" id="pa" type="number" inputmode="numeric"><div class="acts"><button class="btn g" onclick="close()">${T('cancel')}</button><button class="btn" onclick="doPay('${id}')">${T('save')}</button></div>`)}
 function doPay(id){const x=A().debts.find(d=>d.id===id),v=+pa.value;if(!v||v<=0)return;x.p=Math.min(x.a,x.p+v);if(x.p>=x.a)x.ar=1;save();close();draw()}
 function arcDebt(id){const x=A().debts.find(d=>d.id===id);x.ar=x.ar?0:1;save();draw()}
@@ -174,13 +190,29 @@ function cp(k){if(k==='='){try{calc=String(+(Function('"use strict";return ('+(c
 function authDraw(){apply();document.getElementById('app').innerHTML=`<div style="min-height:80vh;display:grid;place-items:center"><div class="card" style="width:100%;max-width:380px;text-align:center"><div class="av" style="margin:0 auto 10px;width:64px;height:64px;font-size:30px">💰</div><h2>خەرجەکانم</h2><div class="seg" style="margin:16px 0"><button class="${amode==='in'?'on':''}" onclick="amode='in';aerr='';authDraw()">چوونەژوورەوە</button><button class="${amode==='up'?'on':''}" onclick="amode='up';aerr='';authDraw()">هەژماری نوێ</button></div><input class="in" id="ae" type="text" autocomplete="username" autocapitalize="none" placeholder="ناوی بەکارهێنەر (بە ئینگلیزی)" dir="ltr"><input class="in" id="ap" type="password" placeholder="وشەی نهێنی" dir="ltr"><div class="exp" style="min-height:22px;font-size:13px">${aerr}</div><button class="btn" style="width:100%" onclick="doAuth()">${amode==='in'?'چوونەژوورەوە':'دروستکردنی هەژمار'}</button></div></div>`}
 async function doAuth(){const n=ae.value.trim().toLowerCase();if(!/^[a-z0-9._-]{3,20}$/.test(n)||/^\.|\.$|\.\./.test(n)){aerr='ناوی بەکارهێنەر: ٣ تا ٢٠ پیت یان ژمارەی ئینگلیزی';return authDraw()}const em=n+'@khargakanm.app';try{amode==='in'?await au.signInWithEmailAndPassword(em,ap.value):await au.createUserWithEmailAndPassword(em,ap.value)}catch(e){aerr=({'auth/invalid-credential':'ناوی بەکارهێنەر یان وشەی نهێنی هەڵەیە','auth/email-already-in-use':'ئەم ناوە پێشتر گیراوە','auth/weak-password':'وشەی نهێنی دەبێت لانی کەم ٦ پیت بێت'})[e.code]||'هەڵەیەک ڕوویدا';authDraw()}}
 const logout=()=>au&&au.signOut();
+async function loadCloud(u){const col=db.collection('users').doc(u.uid);const d=await col.get();
+ if(!d.exists)return null;const x=d.data();
+ if(x.data&&!x.meta)return{m:JSON.parse(x.data),legacy:true};
+ if(!x.meta)return null;
+ const m=JSON.parse(x.meta);m.accs.forEach(a=>{a.tx=[];a.debts=[]});
+ const its=await col.collection('items').get();
+ its.forEach(i=>{const v=i.data();const a=m.accs.find(a=>a.id===v.acc);if(a)(v.k==='t'?a.tx:a.debts).push(JSON.parse(v.v))});
+ return{m};}
 function boot(){apply();
 if(!live){try{const l=JSON.parse(localStorage.getItem(KEY+UID));if(l&&l.accs)S=l}catch(e){}draw();return}
 firebase.initializeApp(FB);au=firebase.auth();db=firebase.firestore();
-au.onAuthStateChanged(async u=>{user=u;if(!u){UID='anon';S=defaults();authDraw();return}
-UID=u.uid;let l=null;try{l=JSON.parse(localStorage.getItem(KEY+UID))}catch(e){}
-try{const d=await db.collection('users').doc(u.uid).get();if(d.exists)l=JSON.parse(d.data().data)}catch(e){}
-const fresh=!(l&&l.accs);S=fresh?defaults(u.displayName||(u.email||'').split('@')[0]):l;if(fresh)save();page=pages()[0];draw()})}
+au.onAuthStateChanged(async u=>{user=u;
+ if(!u){UID='anon';S=defaults();synced=new Map();lastMeta='';authDraw();return}
+ UID=u.uid;let l=null;try{l=JSON.parse(localStorage.getItem(KEY+UID))}catch(e){}
+ let c=null;try{c=await loadCloud(u)}catch(e){}
+ const clean=!!(c&&!c.legacy);
+ if(c)l=c.m;
+ if(clean){synced=itemsOf();lastMeta=metaOf()}else{synced=new Map();lastMeta=''}
+ const fresh=!(l&&l.accs);
+ S=fresh?defaults(u.displayName||(u.email||'').split('@')[0]):l;
+ page=pages()[0];draw();
+ if(!clean)save();
+});}
 boot();
 </script>
 </body>
