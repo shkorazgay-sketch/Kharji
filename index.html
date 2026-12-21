@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl" data-theme="mint" data-dark="light">
+<head>
+<meta charset="utf-8">
+<title>خەرجەکانم</title>
+<meta name="claude:search" content="Kurdish Sorani expense and income tracker with categories, debts (lent and borrowed), monthly reports, multiple accounts, many colour themes, light and dark mode, and a floating glass bottom bar. Similar to a personal finance or budget app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);
+--bg:#eef3f4;--card:#fff;--tx:#14262e;--mut:#6b7f88;--ln:rgba(20,38,46,.09);--inc:#2f9e6b;--exp:#e5534b;--glass:rgba(255,255,255,.55);
+--p:#1fa39c;--p2:#5cc8b8;--soft:color-mix(in srgb,var(--p) 13%,transparent)}
+:root[data-dark=dark]{--bg:#0d1417;--card:#18222a;--tx:#e8f0f3;--mut:#8aa0aa;--ln:rgba(255,255,255,.09);--glass:rgba(24,34,42,.5)}
+[data-theme=ocean]{--p:#2b6fe0;--p2:#4cc3ff}[data-theme=royal]{--p:#7a4be0;--p2:#c07bff}
+[data-theme=sunset]{--p:#ef6a3a;--p2:#ffb347}[data-theme=rose]{--p:#d8407a;--p2:#ff8fb1}
+[data-theme=forest]{--p:#2e7d46;--p2:#9ccc4a}[data-theme=gold]{--p:#b8860b;--p2:#f0c75e}
+[data-theme=graphite]{--p:#3a4650;--p2:#8697a3}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{font-family:'Vazirmatn','Noto Naskh Arabic',Tahoma,sans-serif;background:var(--bg);color:var(--tx);min-height:100%;
+background-image:radial-gradient(60% 40% at 90% 0,var(--soft),transparent),radial-gradient(50% 35% at 0 70%,var(--soft),transparent);background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+button,input,select{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer}
+#app{max-width:560px;margin:0 auto;padding:14px 14px calc(120px + env(safe-area-inset-bottom,0px))}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.av{width:46px;height:46px;border-radius:16px;background:linear-gradient(135deg,var(--p),var(--p2));display:grid;place-items:center;color:#fff;font-weight:800;font-size:19px}
+.top .nm small{display:block;color:var(--mut);font-size:12px}.top .nm b{font-size:17px}.sp{flex:1}
+.ib{width:42px;height:42px;border-radius:14px;background:var(--soft);color:var(--p);font-size:19px;display:grid;place-items:center}
+.months{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none}.months::-webkit-scrollbar{display:none}
+.mo{flex:none;padding:8px 14px;border-radius:14px;text-align:center;color:var(--mut);font-size:13px}
+.mo b{display:block;font-size:15px}.mo.on{background:var(--p);color:#fff;box-shadow:0 6px 16px -6px var(--p)}
+.yr{display:flex;align-items:center;gap:6px;background:var(--soft);color:var(--p);border-radius:14px;padding:6px 10px;font-weight:600}
+.hero{border-radius:28px;padding:22px;color:#fff;background:linear-gradient(135deg,var(--p),var(--p2));position:relative;overflow:hidden;box-shadow:0 18px 40px -20px var(--p)}
+.hero::after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.14);left:-70px;bottom:-110px}
+.hero small{opacity:.85}.hero .big{font-size:34px;font-weight:800;margin:4px 0 14px;display:flex;align-items:center;gap:10px}
+.hero .big button{color:#fff;opacity:.8;font-size:18px}
+.bar{height:8px;border-radius:8px;background:rgba(255,255,255,.3);overflow:hidden;position:relative;z-index:1}.bar i{display:block;height:100%;background:#fff;border-radius:8px}
+.card{background:var(--card);border-radius:22px;padding:16px;margin-top:14px;box-shadow:0 1px 0 var(--ln)}
+.h{font-weight:600;color:var(--mut);font-size:13px;margin:18px 4px 0}
+.row{display:flex;justify-content:space-between;padding:7px 0}.row.t{border-top:1px solid var(--ln);margin-top:6px;padding-top:12px;font-weight:800}
+.inc{color:var(--inc)}.exp{color:var(--exp)}
+.acts{display:flex;gap:10px;margin-top:14px}
+.btn{flex:1;padding:15px;border-radius:18px;color:#fff;font-weight:700;background:var(--p)}.btn.e{background:var(--exp)}.btn.i{background:var(--inc)}.btn.g{background:var(--soft);color:var(--p)}
+.tx{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--ln)}.tx:last-child{border:0}
+.ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:21px;flex:none}
+.tx .m{flex:1;min-width:0}.tx .m b{display:block}.tx .m small{color:var(--mut);font-size:12px}
+.tx .a{font-weight:800;white-space:nowrap}.del{color:var(--exp);opacity:.7;font-size:17px;padding:4px}
+.empty{text-align:center;color:var(--mut);padding:50px 10px}.empty span{font-size:46px;display:block;margin-bottom:8px;opacity:.7}
+.seg{display:flex;background:var(--card);border-radius:18px;padding:5px;gap:4px}.seg button{flex:1;padding:11px;border-radius:14px;color:var(--mut);font-weight:600}.seg .on{background:var(--p);color:#fff}
+.in{width:100%;padding:13px 14px;border-radius:14px;border:1.5px solid var(--ln);background:var(--card);margin:6px 0 12px;outline:0}.in:focus{border-color:var(--p)}
+label{font-size:12.5px;color:var(--mut)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cat{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:20px;padding:12px;margin-top:10px}
+.cat .ic{width:52px;height:52px}.cat b{flex:1;border-bottom:3px solid;padding-bottom:3px;width:max-content;flex:none}.cat .sp{flex:1}
+.fab{position:fixed;inset-inline-start:max(18px,calc(50% - 262px));bottom:calc(112px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:20px;background:var(--p);color:#fff;font-size:28px;box-shadow:0 14px 28px -10px var(--p);z-index:5}
+.glass{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(520px,calc(100% - 24px));display:flex;padding:7px;gap:4px;border-radius:30px;z-index:6;
+background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid rgba(255,255,255,.35);box-shadow:0 16px 40px -14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.5)}
+.glass button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:23px;color:var(--mut);font-size:11px;transition:.25s}
+.glass button span{font-size:21px;line-height:1.1}.glass .on{background:var(--p);color:#fff;box-shadow:0 8px 18px -8px var(--p)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center;animation:f .2s}
+.sheet{background:var(--card);width:min(560px,100%);border-radius:28px 28px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom,0px));max-height:88vh;overflow:auto;animation:u .25s}
+@keyframes f{from{opacity:0}}@keyframes u{from{transform:translateY(40px)}}
+.sheet h3{margin-bottom:14px}
+.sw{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.sw i{width:32px;height:32px;border-radius:50%;cursor:pointer;border:3px solid transparent}.sw i.on{border-color:var(--tx)}
+.ems i{font-style:normal;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:var(--soft);cursor:pointer;border:2px solid transparent}.ems i.on{border-color:var(--p)}
+.opt{display:flex;gap:12px;align-items:center;padding:14px;border:1.5px solid var(--ln);border-radius:18px;margin-top:10px;width:100%;text-align:start}.opt.on{border-color:var(--p);background:var(--soft)}.opt small{display:block;color:var(--mut)}
+.themes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}.th{height:64px;border-radius:18px;border:3px solid transparent;color:#fff;font-size:12px;font-weight:600;display:grid;place-items:end center;padding-bottom:6px}.th.on{border-color:var(--tx)}
+.prog{height:7px;border-radius:7px;background:var(--soft);margin-top:8px;overflow:hidden}.prog i{display:block;height:100%;background:var(--p)}
+.toast{position:fixed;top:calc(18px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:11px 18px;border-radius:16px;z-index:40;font-size:14px}
+.calc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.calc button{padding:16px;border-radius:16px;background:var(--soft);font-size:19px;font-weight:600}.calc .o{background:var(--p);color:#fff}
+.scr{background:var(--soft);border-radius:16px;padding:16px;font-size:30px;text-align:left;direction:ltr;margin-bottom:12px;min-height:66px;overflow:hidden}
+.dp{margin-top:12px}.dp .top2{display:flex;justify-content:space-between;align-items:center}.dp small{color:var(--mut)}
+.mini{display:flex;gap:8px;margin-top:10px}.mini button{flex:1;padding:9px;border-radius:12px;background:var(--soft);color:var(--p);font-size:13px;font-weight:600}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}.sum .card{margin:0}.sum b{font-size:19px;display:block;margin-top:6px}
+@media print{.glass,.fab,.top .ib,.ov{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body><div id="app"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const L={
+ku:{dir:'rtl',name:'کوردی',cur:'دینار',acc:'هەژمار',home:'سەرەکی',rep:'ڕاپۆرت',cats:'بابەت',debt:'قەرز',set:'ڕێکخستن',inc:'داهات',exp:'خەرجی',left:'بری ماوە',cash:'سندوقی پارەی',monthT:'خەرجی و قازانج - مانگی',noExp:'هیچ خەرجیەک نیە',noInc:'هیچ داهاتێک نیە',noDebt:'هیچ قەرزێک نیە',add:'زیادکردن',save:'پاشەکەوتکردن',cancel:'داخستن',amt:'بڕ',cat:'بابەت',note:'تێبینی',date:'بەروار',lend:'قەرز پێدان',borrow:'قەرز وەرگرتن',bal:'باڵانس',search:'گەڕان لە هەر شتێکدا',arch:'ئەرشیف',pay:'پارەدان',del:'سڕینەوە',lang:'زمان',mode:'شێوازی پیشاندان',mExp:'تەنها خەرجیەکان',mExpD:'تەنها خەرجی و داهات پیشان بدە',mBoth:'خەرجی و قەرز',mBothD:'هەردووکی خەرجی و قەرز پیشان بدە',mDebt:'تەنها قەرزەکان',mDebtD:'تەنها مامەڵەکانی قەرز پیشان بدە',theme:'ڕووکار',dark:'دۆخی تاریک',auto:'خۆکار',light:'ڕووناک',darkk:'تاریک',accs:'هەژمارەکان',newAcc:'هەژماری نوێ',person:'ناوی کەس',remain:'ماوە',paid:'دراوە',print:'بۆ دەرهێنانی PDF لە دوگمەی Export → PDF بەکاربهێنە',from:'لە',to:'بۆ',newCat:'بابەتی نوێ',name:'ناو',color:'ڕەنگ',icon:'ئایکۆن',all:'هەموو',feat:'تایبەتمەندییەکان',f:['دروستکردنی چەندین ئەکاونت','تۆمارکردنی قەرزی بێسنوور','دروستکردنی بابەتەکان بێسنوور','بێ ڕێکلام','هەناردنی ڕاپۆرت بە PDF','هەناردنی قەرزەکان بە PDF','هەڵگرتنی خۆکاری ڕۆژانە'],mo:['کانوونی دووەم','شوبات','ئازار','نیسان','ئایار','حوزەیران','تەمموز','ئاب','ئەیلوول','تشرینی یەکەم','تشرینی دووەم','کانوونی یەکەم']},
+ar:{dir:'rtl',name:'العربية',cur:'دينار',acc:'الحساب',home:'الرئيسية',rep:'التقارير',cats:'الفئات',debt:'الديون',set:'الإعدادات',inc:'الدخل',exp:'المصروف',left:'المتبقي',cash:'صندوق',monthT:'المصروف والربح - شهر',noExp:'لا توجد مصروفات',noInc:'لا يوجد دخل',noDebt:'لا توجد ديون',add:'إضافة',save:'حفظ',cancel:'إغلاق',amt:'المبلغ',cat:'الفئة',note:'ملاحظة',date:'التاريخ',lend:'إقراض',borrow:'اقتراض',bal:'الرصيد',search:'ابحث في كل شيء',arch:'الأرشيف',pay:'دفعة',del:'حذف',lang:'اللغة',mode:'طريقة العرض',mExp:'المصروفات فقط',mExpD:'عرض المصروفات والدخل فقط',mBoth:'المصروفات والديون',mBothD:'عرض المصروفات والديون معا',mDebt:'الديون فقط',mDebtD:'عرض معاملات الدين فقط',theme:'المظهر',dark:'الوضع الليلي',auto:'تلقائي',light:'فاتح',darkk:'داكن',accs:'الحسابات',newAcc:'حساب جديد',person:'اسم الشخص',remain:'المتبقي',paid:'المدفوع',print:'للتصدير PDF استخدم زر Export → PDF',from:'من',to:'إلى',newCat:'فئة جديدة',name:'الاسم',color:'اللون',icon:'الأيقونة',all:'الكل',feat:'المزايا',f:['إنشاء عدة حسابات','تسجيل ديون غير محدودة','فئات غير محدودة','بدون إعلانات','تصدير التقارير PDF','تصدير الديون PDF','نسخ احتياطي يومي تلقائي'],mo:['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']},
+en:{dir:'ltr',name:'English',cur:'IQD',acc:'Account',home:'Home',rep:'Reports',cats:'Categories',debt:'Debts',set:'Settings',inc:'Income',exp:'Expense',left:'Remaining',cash:'Cash box of',monthT:'Spending and earnings - month',noExp:'No expenses yet',noInc:'No income yet',noDebt:'No debts yet',add:'Add',save:'Save',cancel:'Close',amt:'Amount',cat:'Category',note:'Note',date:'Date',lend:'Lent',borrow:'Borrowed',bal:'Balance',search:'Search everything',arch:'Archive',pay:'Payment',del:'Delete',lang:'Language',mode:'Display mode',mExp:'Expenses only',mExpD:'Show only expenses and income',mBoth:'Expenses and debts',mBothD:'Show both expenses and debts',mDebt:'Debts only',mDebtD:'Show only debt transactions',theme:'Theme',dark:'Appearance',auto:'Auto',light:'Light',darkk:'Dark',accs:'Accounts',newAcc:'New account',person:'Person name',remain:'Left',paid:'Paid',print:'To save a PDF use Export → PDF',from:'From',to:'To',newCat:'New category',name:'Name',color:'Color',icon:'Icon',all:'All',feat:'Features',f:['Multiple accounts','Unlimited debts','Unlimited categories','No ads','Export reports to PDF','Export debts to PDF','Daily automatic backup'],mo:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']}};
+const TH=[['mint','#1fa39c','#5cc8b8','مینت'],['ocean','#2b6fe0','#4cc3ff','ده‌ریا'],['royal','#7a4be0','#c07bff','شاهانە'],['sunset','#ef6a3a','#ffb347','ئاڤاوبوون'],['rose','#d8407a','#ff8fb1','گوڵ'],['forest','#2e7d46','#9ccc4a','دارستان'],['gold','#b8860b','#f0c75e','زێڕ'],['graphite','#3a4650','#8697a3','گرافایت']];
+const COL=['#ff6b6b','#9b7ede','#4a86b8','#c9534f','#4caf50','#8d6e63','#f08ca0','#ffb300','#26a69a'];
+const EMO=['🧾','👤','💼','⛽','🍽️','🏦','🎁','💳','👛','🏠','🛒','🚗','💊','📱','🎓','✈️'];
+let mem=null;const KEY='khargakanm.v1';
+const mkc=(n,t,e,c)=>({id:n+t,n,t,e,c});
+const newAcc=n=>({id:'a'+Date.now(),name:n,tx:[],debts:[],cats:[mkc('خەرجی','e','🧾',COL[0]),mkc('هەژمار','e','👤',COL[1]),mkc('کار','e','💼',COL[2]),mkc('بەنزین','e','⛽',COL[3]),mkc('خواردن','e','🍽️',COL[4]),mkc('بانک','e','🏦',COL[5]),mkc('دیاری','e','🎁',COL[6]),mkc('داهات','i','🧾',COL[2]),mkc('دیاری','i','🎁',COL[6]),mkc('بانک','i','🏦',COL[5]),mkc('کارتی دیاری','i','💳',COL[3]),mkc('هەژمار','i','👤',COL[1]),mkc('کار','i','💼',COL[2]),mkc('جزدان','i','👛',COL[4])]});
+const FB={apiKey:'AIzaSyAY0aLzR1AcAOub0qt1a9LIuYm_cJ3uXYg',authDomain:'khargakanm.firebaseapp.com',projectId:'khargakanm',appId:'1:834808860904:web:8fbf80a69189f85de7395d'};
+const live=FB.apiKey!=='YOUR_API_KEY';
+let S,UID='local',db=null,au=null,user=null,timer,amode='in',aerr='';
+const defaults=n=>{const a=newAcc(n||'shko');return{accs:[a],cur:a.id,lang:'ku',mode:'both',theme:'mint',dark:'auto'}};
+const save=()=>{try{localStorage.setItem(KEY+UID,JSON.stringify(S))}catch(e){}
+if(db&&user){clearTimeout(timer);timer=setTimeout(()=>db.collection('users').doc(user.uid).set({data:JSON.stringify(S),t:Date.now()}).catch(()=>toast('هاوکاتکردن سەرنەکەوت')),600)}};
+S=defaults();
+const A=()=>S.accs.find(a=>a.id===S.cur)||S.accs[0];
+const T=k=>(L[S.lang]||L.ku)[k];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>Math.round(n).toLocaleString('en-US')+' '+T('cur');
+const now=new Date();let Y=now.getFullYear(),M=now.getMonth(),page='home',hide=false,rtab='e',dtab='all',q='',from='',to='',showArch=false,calc='';
+const ymd=d=>d.toISOString().slice(0,10);
+from=ymd(new Date(Y,M,1));to=ymd(new Date(Y,M+1,0));
+const msel=()=>A().tx.filter(t=>t.d.slice(0,7)===Y+'-'+String(M+1).padStart(2,'0'));
+const sum=(a,t)=>a.filter(x=>x.t===t).reduce((s,x)=>s+x.a,0);
+function pages(){return S.mode==='debts'?['debt','set']:S.mode==='exp'?['home','rep','cats','set']:['home','rep','cats','debt','set']}
+const NAV={home:['🏠','home'],rep:['📊','rep'],cats:['🗂️','cats'],debt:['💸','debt'],set:['⚙️','set']};
+function apply(){const h=document.documentElement,l=L[S.lang]||L.ku;h.dir=l.dir;h.lang=S.lang==='ku'?'ckb':S.lang;h.dataset.theme=S.theme;
+h.dataset.dark=S.dark==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):S.dark}
+function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+function sheet(html){const o=document.createElement('div');o.className='ov';o.innerHTML='<div class="sheet">'+html+'</div>';o.onclick=e=>{if(e.target===o)o.remove()};document.body.appendChild(o);return o}
+const close=()=>{const o=document.querySelector('.ov');o&&o.remove()};
+function head(extra){const a=A();return `<div class="top"><div class="av">${esc(a.name[0]||'?').toUpperCase()}</div><div class="nm"><small>${T('acc')}</small><b>${esc(a.name)}</b></div><div class="sp"></div>${extra||''}<button class="ib" onclick="openCalc()">🧮</button></div>`}
+function txRow(t){const c=A().cats.find(c=>c.id===t.c)||{n:'—',e:'🧾',c:'#999'};
+return `<div class="tx"><div class="ic" style="background:${c.c}22">${c.e}</div><div class="m"><b>${esc(c.n)}</b><small>${t.d}${t.n?' · '+esc(t.n):''}</small></div><div class="a ${t.t==='i'?'inc':'exp'}">${t.t==='i'?'+':'−'}${fmt(t.a)}</div><button class="del" onclick="delTx('${t.id}')">🗑</button></div>`}
+function vHome(){const a=A(),all=a.tx,cash=sum(all,'i')-sum(all,'e'),ms=msel(),i=sum(ms,'i'),e=sum(ms,'e');
+const yrs=`<div class="yr"><button onclick="Y--;draw()">‹</button>${Y}<button onclick="Y++;draw()">›</button></div>`;
+const mons=T('mo').map((n,k)=>`<div class="mo ${k===M?'on':''}" onclick="M=${k};draw()">${n}<b>${String(k+1).padStart(2,'0')}</b></div>`).join('');
+return head(yrs)+`<div class="months">${mons}</div>
+<div class="hero"><small>${T('cash')} ${esc(a.name)}</small><div class="big"><button onclick="hide=!hide;draw()">${hide?'🙈':'👁'}</button>${hide?'•••••':fmt(cash)}</div><div class="bar"><i style="width:${i?Math.min(100,e/i*100):0}%"></i></div></div>
+<div class="h">${T('monthT')} ${T('mo')[M]}</div>
+<div class="card"><div class="row"><span>${T('inc')}</span><b class="inc">${fmt(i)}</b></div><div class="row"><span>${T('exp')}</span><b class="exp">${fmt(e)}</b></div><div class="row t"><span>${T('left')}</span><b>${fmt(i-e)}</b></div></div>
+<div class="card">${ms.length?ms.sort((x,y)=>y.d.localeCompare(x.d)).map(txRow).join(''):`<div class="empty"><span>📂</span>${T('noExp')}</div>`}</div>
+<div class="acts"><button class="btn i" onclick="addTx('i')">↑ ${T('inc')}</button><button class="btn e" onclick="addTx('e')">↓ ${T('exp')}</button></div>`}
+function vRep(){let l=A().tx.filter(t=>t.t===rtab&&t.d>=from&&t.d<=to);if(q){const s=q.toLowerCase();l=l.filter(t=>((A().cats.find(c=>c.id===t.c)||{}).n+' '+(t.n||'')).toLowerCase().includes(s))}
+const tot=l.reduce((s,x)=>s+x.a,0);
+return head(`<button class="ib" onclick="toast(T('print'))">🖨</button>`)+`<div class="seg"><button class="${rtab==='e'?'on':''}" onclick="rtab='e';draw()">${T('exp')}</button><button class="${rtab==='i'?'on':''}" onclick="rtab='i';draw()">${T('inc')}</button></div>
+<div class="grid2" style="margin-top:12px"><div><label>${T('from')}</label><input class="in" type="date" value="${from}" onchange="from=this.value;draw()"></div><div><label>${T('to')}</label><input class="in" type="date" value="${to}" onchange="to=this.value;draw()"></div></div>
+<input class="in" style="margin-top:0" placeholder="🔍 ${T('search')}" value="${esc(q)}" oninput="q=this.value;clearTimeout(window._q);window._q=setTimeout(()=>{draw();const i=document.querySelector('input[placeholder^=🔍]');i.focus();i.setSelectionRange(99,99)},300)">
+<div class="hero" style="padding:16px"><small>${T(rtab==='e'?'exp':'inc')}</small><div class="big" style="font-size:26px;margin:2px 0 0">${fmt(tot)}</div></div>
+<div class="card">${l.length?l.sort((x,y)=>y.d.localeCompare(x.d)).map(txRow).join(''):`<div class="empty"><span>📂</span>${T(rtab==='e'?'noExp':'noInc')}</div>`}</div>`}
+function vCats(){const l=A().cats.filter(c=>c.t===rtab);
+return head()+`<div class="seg"><button class="${rtab==='e'?'on':''}" onclick="rtab='e';draw()">${T('exp')}</button><button class="${rtab==='i'?'on':''}" onclick="rtab='i';draw()">${T('inc')}</button></div>`+l.map(c=>`<div class="cat"><div class="ic" style="background:${c.c}22">${c.e}</div><b style="border-color:${c.c}">${esc(c.n)}</b><div class="sp"></div><button class="del" onclick="delCat('${c.id}')">🗑</button></div>`).join('')+`<button class="fab" onclick="addCat()">+</button>`}
+function vDebt(){const d=A().debts,rem=x=>x.a-x.p,act=d.filter(x=>!!x.ar===showArch),
+g=d.filter(x=>!x.ar&&x.t==='g').reduce((s,x)=>s+rem(x),0),b=d.filter(x=>!x.ar&&x.t==='b').reduce((s,x)=>s+rem(x),0);
+let l=act;if(q)l=l.filter(x=>(x.who+x.n).toLowerCase().includes(q.toLowerCase()));
+return head(`<button class="ib" onclick="showArch=!showArch;draw()" style="width:auto;padding:0 12px;font-size:13px">📦 ${T('arch')}</button>`)+`<input class="in" placeholder="${T('search')}" value="${esc(q)}" onchange="q=this.value;draw()">
+<div class="sum"><div class="card"><span class="inc">↑ ${T('lend')}</span><b>${fmt(g)}</b></div><div class="card"><span class="exp">↓ ${T('borrow')}</span><b>${fmt(b)}</b></div></div>
+${l.length?l.map(x=>`<div class="card dp"><div class="top2"><b>${x.t==='g'?'↑':'↓'} ${esc(x.who)}</b><b class="${x.t==='g'?'inc':'exp'}">${fmt(x.a)}</b></div><small>${x.d}${x.n?' · '+esc(x.n):''}</small><div class="prog"><i style="width:${x.p/x.a*100}%"></i></div><small>${T('paid')}: ${fmt(x.p)} · ${T('remain')}: ${fmt(rem(x))}</small><div class="mini"><button onclick="payDebt('${x.id}')">${T('pay')}</button><button onclick="arcDebt('${x.id}')">${T('arch')}</button><button onclick="delDebt('${x.id}')" class="exp">${T('del')}</button></div></div>`).join(''):`<div class="empty"><span>📂</span>${T('noDebt')}</div>`}
+<div class="h">${T('bal')}</div><div class="card row" style="margin-top:6px"><span></span><b class="${g-b>=0?'inc':'exp'}">${fmt(g-b)}</b></div><button class="fab" onclick="addDebt()">+</button>`}
+function vSet(){const a=A();
+return head()+`<div class="h">${T('accs')}</div><div class="card">${S.accs.map(x=>`<div class="row" onclick="S.cur='${x.id}';save();draw()" style="cursor:pointer"><span>${x.id===S.cur?'✅ ':''}${esc(x.name)}</span></div>`).join('')}<button class="btn g" style="width:100%;margin-top:8px" onclick="addAcc()">+ ${T('newAcc')}</button></div>
+<div class="h">${T('lang')}</div><div class="seg" style="margin-top:8px">${Object.keys(L).map(k=>`<button class="${S.lang===k?'on':''}" onclick="S.lang='${k}';save();draw()">${L[k].name}</button>`).join('')}</div>
+<div class="h">${T('mode')}</div>${[['exp','🧾','mExp'],['both','◐','mBoth'],['debts','🤝','mDebt']].map(([k,i,t])=>`<button class="opt ${S.mode===k?'on':''}" onclick="S.mode='${k}';page=pages()[0];save();draw()"><span style="font-size:26px">${i}</span><span><b>${T(t)}</b><small>${T(t+'D')}</small></span></button>`).join('')}
+<div class="h">${T('theme')}</div><div class="themes">${TH.map(t=>`<div class="th ${S.theme===t[0]?'on':''}" style="background:linear-gradient(135deg,${t[1]},${t[2]})" onclick="S.theme='${t[0]}';save();draw()">${t[3]}</div>`).join('')}</div>
+<div class="h">${T('dark')}</div><div class="seg" style="margin-top:8px">${[['auto','auto'],['light','light'],['dark','darkk']].map(([k,t])=>`<button class="${S.dark===k?'on':''}" onclick="S.dark='${k}';save();draw()">${T(t)}</button>`).join('')}</div>
+${user?`<button class="btn g" style="width:100%;margin-top:18px" onclick="logout()">${esc((user.email||'').split('@')[0])} · چوونەدەرەوە</button>`:''}<div class="h">${T('feat')}</div><div class="card">${T('f').map(x=>`<div class="row"><span>✔️ ${x}</span></div>`).join('')}</div>`}
+const V={home:vHome,rep:vRep,cats:vCats,debt:vDebt,set:vSet};
+function draw(){apply();const p=pages();if(!p.includes(page))page=p[0];
+document.getElementById('app').innerHTML=V[page]()+(page==='home'?'':'')+`<nav class="glass">${p.map(k=>`<button class="${k===page?'on':''}" onclick="page='${k}';q='';draw();scrollTo(0,0)"><span>${NAV[k][0]}</span>${T(NAV[k][1])}</button>`).join('')}</nav>`}
+function addTx(t){const cs=A().cats.filter(c=>c.t===t);
+sheet(`<h3>${T(t==='i'?'inc':'exp')}</h3><label>${T('amt')}</label><input class="in" id="fa" type="number" inputmode="numeric" autofocus><label>${T('cat')}</label><select class="in" id="fc">${cs.map(c=>`<option value="${c.id}">${c.e} ${esc(c.n)}</option>`).join('')}</select><label>${T('date')}</label><input class="in" id="fd" type="date" value="${ymd(now)}"><label>${T('note')}</label><input class="in" id="fn"><div class="acts"><button class="btn g" onclick="close()">${T('cancel')}</button><button class="btn ${t}" onclick="saveTx('${t}')">${T('save')}</button></div>`)}
+function saveTx(t){const a=+fa.value;if(!a||a<=0)return fa.focus();A().tx.push({id:'t'+Date.now(),t,a,c:fc.value,d:fd.value,n:fn.value.trim()});save();close();draw()}
+function delTx(id){const a=A();a.tx=a.tx.filter(t=>t.id!==id);save();draw()}
+let pc=COL[0],pe=EMO[0];
+function addCat(){pc=COL[0];pe=EMO[0];sheet(`<h3>${T('newCat')}</h3><label>${T('name')}</label><input class="in" id="cn"><label>${T('color')}</label><div class="sw">${COL.map((c,k)=>`<i style="background:${c}" class="${k?'':'on'}" onclick="pc='${c}';pick(this)"></i>`).join('')}</div><label>${T('icon')}</label><div class="sw ems">${EMO.map((e,k)=>`<i class="${k?'':'on'}" onclick="pe='${e}';pick(this)">${e}</i>`).join('')}</div><div class="acts"><button class="btn g" onclick="close()">${T('cancel')}</button><button class="btn" onclick="saveCat()">${T('save')}</button></div>`)}
+function pick(el){[...el.parentNode.children].forEach(x=>x.classList.remove('on'));el.classList.add('on')}
+function saveCat(){const n=cn.value.trim();if(!n)return cn.focus();A().cats.push({id:'c'+Date.now(),n,t:rtab,e:pe,c:pc});save();close();draw()}
+function delCat(id){const a=A();a.cats=a.cats.filter(c=>c.id!==id);save();draw()}
+function addDebt(){sheet(`<h3>${T('debt')}</h3><div class="seg" style="margin-bottom:12px"><button id="dg" class="on" onclick="dt='g';dg.className='on';db.className=''">${T('lend')}</button><button id="db" onclick="dt='b';db.className='on';dg.className=''">${T('borrow')}</button></div><label>${T('person')}</label><input class="in" id="dw"><label>${T('amt')}</label><input class="in" id="da" type="number" inputmode="numeric"><label>${T('note')}</label><input class="in" id="dn"><div class="acts"><button class="btn g" onclick="close()">${T('cancel')}</button><button class="btn" onclick="saveDebt()">${T('save')}</button></div>`);dt='g'}
+let dt='g';
+function saveDebt(){const a=+da.value,w=dw.value.trim();if(!a||!w)return(w?da:dw).focus();A().debts.push({id:'d'+Date.now(),t:dt,who:w,a,p:0,n:dn.value.trim(),d:ymd(now),ar:0});save();close();draw()}
+function payDebt(id){sheet(`<h3>${T('pay')}</h3><label>${T('amt')}</label><input class="in" id="pa" type="number" inputmode="numeric"><div class="acts"><button class="btn g" onclick="close()">${T('cancel')}</button><button class="btn" onclick="doPay('${id}')">${T('save')}</button></div>`)}
+function doPay(id){const x=A().debts.find(d=>d.id===id),v=+pa.value;if(!v||v<=0)return;x.p=Math.min(x.a,x.p+v);if(x.p>=x.a)x.ar=1;save();close();draw()}
+function arcDebt(id){const x=A().debts.find(d=>d.id===id);x.ar=x.ar?0:1;save();draw()}
+function delDebt(id){const a=A();a.debts=a.debts.filter(d=>d.id!==id);save();draw()}
+function addAcc(){sheet(`<h3>${T('newAcc')}</h3><label>${T('name')}</label><input class="in" id="an"><div class="acts"><button class="btn g" onclick="close()">${T('cancel')}</button><button class="btn" onclick="const n=an.value.trim();if(!n)return;const a=newAcc(n);S.accs.push(a);S.cur=a.id;save();close();draw()">${T('save')}</button></div>`)}
+function openCalc(){calc='';sheet(`<div class="scr" id="cs">0</div><div class="calc">${['7','8','9','/','4','5','6','*','1','2','3','-','0','.','=','+'].map(k=>`<button class="${'/*-+='.includes(k)?'o':''}" onclick="cp('${k}')">${k==='*'?'×':k==='/'?'÷':k}</button>`).join('')}<button style="grid-column:span 4" onclick="calc='';cs.textContent='0'">C</button></div>`)}
+function cp(k){if(k==='='){try{calc=String(+(Function('"use strict";return ('+(calc||'0')+')')()).toFixed(6))}catch(e){calc=''}}else calc+=k;cs.textContent=calc||'0'}
+function authDraw(){apply();document.getElementById('app').innerHTML=`<div style="min-height:80vh;display:grid;place-items:center"><div class="card" style="width:100%;max-width:380px;text-align:center"><div class="av" style="margin:0 auto 10px;width:64px;height:64px;font-size:30px">💰</div><h2>خەرجەکانم</h2><div class="seg" style="margin:16px 0"><button class="${amode==='in'?'on':''}" onclick="amode='in';aerr='';authDraw()">چوونەژوورەوە</button><button class="${amode==='up'?'on':''}" onclick="amode='up';aerr='';authDraw()">هەژماری نوێ</button></div><input class="in" id="ae" type="text" autocomplete="username" autocapitalize="none" placeholder="ناوی بەکارهێنەر (بە ئینگلیزی)" dir="ltr"><input class="in" id="ap" type="password" placeholder="وشەی نهێنی" dir="ltr"><div class="exp" style="min-height:22px;font-size:13px">${aerr}</div><button class="btn" style="width:100%" onclick="doAuth()">${amode==='in'?'چوونەژوورەوە':'دروستکردنی هەژمار'}</button></div></div>`}
+async function doAuth(){const n=ae.value.trim().toLowerCase();if(!/^[a-z0-9._-]{3,20}$/.test(n)||/^\.|\.$|\.\./.test(n)){aerr='ناوی بەکارهێنەر: ٣ تا ٢٠ پیت یان ژمارەی ئینگلیزی';return authDraw()}const em=n+'@khargakanm.app';try{amode==='in'?await au.signInWithEmailAndPassword(em,ap.value):await au.createUserWithEmailAndPassword(em,ap.value)}catch(e){aerr=({'auth/invalid-credential':'ناوی بەکارهێنەر یان وشەی نهێنی هەڵەیە','auth/email-already-in-use':'ئەم ناوە پێشتر گیراوە','auth/weak-password':'وشەی نهێنی دەبێت لانی کەم ٦ پیت بێت'})[e.code]||'هەڵەیەک ڕوویدا';authDraw()}}
+const logout=()=>au&&au.signOut();
+function boot(){apply();
+if(!live){try{const l=JSON.parse(localStorage.getItem(KEY+UID));if(l&&l.accs)S=l}catch(e){}draw();return}
+firebase.initializeApp(FB);au=firebase.auth();db=firebase.firestore();
+au.onAuthStateChanged(async u=>{user=u;if(!u){UID='anon';S=defaults();authDraw();return}
+UID=u.uid;let l=null;try{l=JSON.parse(localStorage.getItem(KEY+UID))}catch(e){}
+try{const d=await db.collection('users').doc(u.uid).get();if(d.exists)l=JSON.parse(d.data().data)}catch(e){}
+const fresh=!(l&&l.accs);S=fresh?defaults(u.displayName||(u.email||'').split('@')[0]):l;if(fresh)save();page=pages()[0];draw()})}
+boot();
+</script>
+</body>
+</html>
