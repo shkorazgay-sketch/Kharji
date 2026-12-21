@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>خەرجەکانم</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1fa39c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="خەرجەکانم">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="Kurdish Sorani expense and income tracker with categories, debts (lent and borrowed), monthly reports, multiple accounts, many colour themes, light and dark mode, and a floating glass bottom bar. Similar to a personal finance or budget app.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
@@ -90,15 +96,15 @@ const COL=['#ff6b6b','#9b7ede','#4a86b8','#c9534f','#4caf50','#8d6e63','#f08ca0'
 const EMO=['🧾','👤','💼','⛽','🍽️','🏦','🎁','💳','👛','🏠','🛒','🚗','💊','📱','🎓','✈️'];
 let mem=null;const KEY='khargakanm.v1';
 const mkc=(n,t,e,c)=>({id:n+t,n,t,e,c});
-const newAcc=n=>({id:'a'+Date.now(),name:n,tx:[],debts:[],cats:[mkc('خەرجی','e','🧾',COL[0]),mkc('هەژمار','e','👤',COL[1]),mkc('کار','e','💼',COL[2]),mkc('بەنزین','e','⛽',COL[3]),mkc('خواردن','e','🍽️',COL[4]),mkc('بانک','e','🏦',COL[5]),mkc('دیاری','e','🎁',COL[6]),mkc('داهات','i','🧾',COL[2]),mkc('دیاری','i','🎁',COL[6]),mkc('بانک','i','🏦',COL[5]),mkc('کارتی دیاری','i','💳',COL[3]),mkc('هەژمار','i','👤',COL[1]),mkc('کار','i','💼',COL[2]),mkc('جزدان','i','👛',COL[4])]});
+const newAcc=n=>({id:'a'+Date.now(),name:n,bal:0,tx:[],debts:[],cats:[mkc('خەرجی','e','🧾',COL[0]),mkc('هەژمار','e','👤',COL[1]),mkc('کار','e','💼',COL[2]),mkc('بەنزین','e','⛽',COL[3]),mkc('خواردن','e','🍽️',COL[4]),mkc('بانک','e','🏦',COL[5]),mkc('دیاری','e','🎁',COL[6]),mkc('داهات','i','🧾',COL[2]),mkc('دیاری','i','🎁',COL[6]),mkc('بانک','i','🏦',COL[5]),mkc('کارتی دیاری','i','💳',COL[3]),mkc('هەژمار','i','👤',COL[1]),mkc('کار','i','💼',COL[2]),mkc('جزدان','i','👛',COL[4])]});
 const FB={apiKey:'AIzaSyAY0aLzR1AcAOub0qt1a9LIuYm_cJ3uXYg',authDomain:'khargakanm.firebaseapp.com',projectId:'khargakanm',appId:'1:834808860904:web:8fbf80a69189f85de7395d'};
 const live=FB.apiKey!=='YOUR_API_KEY';
 let S,UID='local',db=null,au=null,user=null,timer,amode='in',aerr='';
 const defaults=n=>{const a=newAcc(n||'shko');return{accs:[a],cur:a.id,lang:'ku',mode:'both',theme:'mint',dark:'auto'}};
 const uid_=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 let synced=new Map(),lastMeta='',chain=Promise.resolve();
-const itemsOf=()=>{const m=new Map();S.accs.forEach(a=>{a.tx.forEach(t=>m.set(t.id,{acc:a.id,k:'t',v:JSON.stringify(t)}));a.debts.forEach(d=>m.set(d.id,{acc:a.id,k:'d',v:JSON.stringify(d)}))});return m};
-const metaOf=()=>JSON.stringify({...S,accs:S.accs.map(a=>({id:a.id,name:a.name,cats:a.cats}))});
+const itemsOf=()=>{const m=new Map();S.accs.forEach(a=>{a.tx.forEach(t=>m.set(t.id,{acc:a.id,k:'t',m:t.d.slice(0,7),v:JSON.stringify(t)}));a.debts.forEach(d=>m.set(d.id,{acc:a.id,k:'d',m:'',v:JSON.stringify(d)}))});return m};
+const metaOf=()=>JSON.stringify({...S,ver:2,accs:S.accs.map(a=>({id:a.id,name:a.name,cats:a.cats,bal:a.bal||0}))});
 async function flush(){if(!db||!user)return;
  const col=db.collection('users').doc(user.uid),items=col.collection('items');
  try{
@@ -133,7 +139,7 @@ const close=()=>{const o=document.querySelector('.ov');o&&o.remove()};
 function head(extra){const a=A();return `<div class="top"><div class="av">${esc(a.name[0]||'?').toUpperCase()}</div><div class="nm"><small>${T('acc')}</small><b>${esc(a.name)}</b></div><div class="sp"></div>${extra||''}<button class="ib" onclick="openCalc()">🧮</button></div>`}
 function txRow(t){const c=A().cats.find(c=>c.id===t.c)||{n:'—',e:'🧾',c:'#999'};
 return `<div class="tx"><div class="ic" style="background:${c.c}22">${c.e}</div><div class="m"><b>${esc(c.n)}</b><small>${t.d}${t.n?' · '+esc(t.n):''}</small></div><div class="a ${t.t==='i'?'inc':'exp'}">${t.t==='i'?'+':'−'}${fmt(t.a)}</div><button class="del" onclick="delTx('${t.id}')">🗑</button></div>`}
-function vHome(){const a=A(),all=a.tx,cash=sum(all,'i')-sum(all,'e'),ms=msel(),i=sum(ms,'i'),e=sum(ms,'e');
+function vHome(){const a=A(),cash=a.bal||0,ms=msel(),i=sum(ms,'i'),e=sum(ms,'e');
 const yrs=`<div class="yr"><button onclick="Y--;draw()">‹</button>${Y}<button onclick="Y++;draw()">›</button></div>`;
 const mons=T('mo').map((n,k)=>`<div class="mo ${k===M?'on':''}" onclick="M=${k};draw()">${n}<b>${String(k+1).padStart(2,'0')}</b></div>`).join('');
 return head(yrs)+`<div class="months">${mons}</div>
@@ -166,12 +172,12 @@ return head()+`<div class="h">${T('accs')}</div><div class="card">${S.accs.map(x
 <div class="h">${T('dark')}</div><div class="seg" style="margin-top:8px">${[['auto','auto'],['light','light'],['dark','darkk']].map(([k,t])=>`<button class="${S.dark===k?'on':''}" onclick="S.dark='${k}';save();draw()">${T(t)}</button>`).join('')}</div>
 ${user?`<button class="btn g" style="width:100%;margin-top:18px" onclick="logout()">${esc((user.email||'').split('@')[0])} · چوونەدەرەوە</button>`:''}<div class="h">${T('feat')}</div><div class="card">${T('f').map(x=>`<div class="row"><span>✔️ ${x}</span></div>`).join('')}</div>`}
 const V={home:vHome,rep:vRep,cats:vCats,debt:vDebt,set:vSet};
-function draw(){apply();const p=pages();if(!p.includes(page))page=p[0];
+function draw(){ensureView();apply();const p=pages();if(!p.includes(page))page=p[0];
 document.getElementById('app').innerHTML=V[page]()+(page==='home'?'':'')+`<nav class="glass">${p.map(k=>`<button class="${k===page?'on':''}" onclick="page='${k}';q='';draw();scrollTo(0,0)"><span>${NAV[k][0]}</span>${T(NAV[k][1])}</button>`).join('')}</nav>`}
 function addTx(t){const cs=A().cats.filter(c=>c.t===t);
 sheet(`<h3>${T(t==='i'?'inc':'exp')}</h3><label>${T('amt')}</label><input class="in" id="fa" type="number" inputmode="numeric" autofocus><label>${T('cat')}</label><select class="in" id="fc">${cs.map(c=>`<option value="${c.id}">${c.e} ${esc(c.n)}</option>`).join('')}</select><label>${T('date')}</label><input class="in" id="fd" type="date" value="${ymd(now)}"><label>${T('note')}</label><input class="in" id="fn"><div class="acts"><button class="btn g" onclick="close()">${T('cancel')}</button><button class="btn ${t}" onclick="saveTx('${t}')">${T('save')}</button></div>`)}
-function saveTx(t){const a=+fa.value;if(!a||a<=0)return fa.focus();A().tx.push({id:uid_(),t,a,c:fc.value,d:fd.value,n:fn.value.trim()});save();close();draw()}
-function delTx(id){const a=A();a.tx=a.tx.filter(t=>t.id!==id);save();draw()}
+function saveTx(t){const v=+fa.value;if(!v||v<=0)return fa.focus();const ac=A();ac.tx.push({id:uid_(),t,a:v,c:fc.value,d:fd.value,n:fn.value.trim()});ac.bal=(ac.bal||0)+(t==='i'?v:-v);save();close();draw()}
+function delTx(id){const ac=A();const x=ac.tx.find(t=>t.id===id);if(x)ac.bal=(ac.bal||0)-(x.t==='i'?x.a:-x.a);ac.tx=ac.tx.filter(t=>t.id!==id);save();draw()}
 let pc=COL[0],pe=EMO[0];
 function addCat(){pc=COL[0];pe=EMO[0];sheet(`<h3>${T('newCat')}</h3><label>${T('name')}</label><input class="in" id="cn"><label>${T('color')}</label><div class="sw">${COL.map((c,k)=>`<i style="background:${c}" class="${k?'':'on'}" onclick="pc='${c}';pick(this)"></i>`).join('')}</div><label>${T('icon')}</label><div class="sw ems">${EMO.map((e,k)=>`<i class="${k?'':'on'}" onclick="pe='${e}';pick(this)">${e}</i>`).join('')}</div><div class="acts"><button class="btn g" onclick="close()">${T('cancel')}</button><button class="btn" onclick="saveCat()">${T('save')}</button></div>`)}
 function pick(el){[...el.parentNode.children].forEach(x=>x.classList.remove('on'));el.classList.add('on')}
@@ -190,24 +196,51 @@ function cp(k){if(k==='='){try{calc=String(+(Function('"use strict";return ('+(c
 function authDraw(){apply();document.getElementById('app').innerHTML=`<div style="min-height:80vh;display:grid;place-items:center"><div class="card" style="width:100%;max-width:380px;text-align:center"><div class="av" style="margin:0 auto 10px;width:64px;height:64px;font-size:30px">💰</div><h2>خەرجەکانم</h2><div class="seg" style="margin:16px 0"><button class="${amode==='in'?'on':''}" onclick="amode='in';aerr='';authDraw()">چوونەژوورەوە</button><button class="${amode==='up'?'on':''}" onclick="amode='up';aerr='';authDraw()">هەژماری نوێ</button></div><input class="in" id="ae" type="text" autocomplete="username" autocapitalize="none" placeholder="ناوی بەکارهێنەر (بە ئینگلیزی)" dir="ltr"><input class="in" id="ap" type="password" placeholder="وشەی نهێنی" dir="ltr"><div class="exp" style="min-height:22px;font-size:13px">${aerr}</div><button class="btn" style="width:100%" onclick="doAuth()">${amode==='in'?'چوونەژوورەوە':'دروستکردنی هەژمار'}</button></div></div>`}
 async function doAuth(){const n=ae.value.trim().toLowerCase();if(!/^[a-z0-9._-]{3,20}$/.test(n)||/^\.|\.$|\.\./.test(n)){aerr='ناوی بەکارهێنەر: ٣ تا ٢٠ پیت یان ژمارەی ئینگلیزی';return authDraw()}const em=n+'@khargakanm.app';try{amode==='in'?await au.signInWithEmailAndPassword(em,ap.value):await au.createUserWithEmailAndPassword(em,ap.value)}catch(e){aerr=({'auth/invalid-credential':'ناوی بەکارهێنەر یان وشەی نهێنی هەڵەیە','auth/email-already-in-use':'ئەم ناوە پێشتر گیراوە','auth/weak-password':'وشەی نهێنی دەبێت لانی کەم ٦ پیت بێت'})[e.code]||'هەڵەیەک ڕوویدا';authDraw()}}
 const logout=()=>au&&au.signOut();
+const ymOf=(y,m)=>y+'-'+String(m+1).padStart(2,'0');
+const ymNow=()=>{const d=new Date();return ymOf(d.getFullYear(),d.getMonth())};
+const ymList=(a,b)=>{const o=[];let y=+a.slice(0,4),m=+a.slice(5,7)-1;const e=+b.slice(0,4)*12+(+b.slice(5,7)-1);while(y*12+m<=e){o.push(ymOf(y,m));if(++m>11){m=0;y++}}return o};
+let loaded=new Set();
+function ensureView(){if(page==='home')ensure(ymOf(Y,M),ymOf(Y,M));else if(page==='rep')ensure(from.slice(0,7),to.slice(0,7))}
+async function ensure(a,b){if(!db||!user||!A())return;const ac=A();
+ const need=ymList(a,b).filter(ym=>!loaded.has(ac.id+'|'+ym));if(!need.length)return;
+ clearTimeout(timer);chain=chain.then(flush);await chain;
+ const set=new Set(need),fetched=[];
+ const snap=await db.collection('users').doc(user.uid).collection('items').where('m','>=',need[0]).where('m','<=',need[need.length-1]).get();
+ snap.forEach(i=>{const v=i.data();if(v.k!=='t'||v.acc!==ac.id)return;const o=JSON.parse(v.v);if(set.has(o.d.slice(0,7)))fetched.push(o)});
+ const pend=ac.tx.filter(t=>set.has(t.d.slice(0,7))&&!synced.has(t.id));
+ ac.tx=ac.tx.filter(t=>!set.has(t.d.slice(0,7))).concat(fetched,pend);
+ fetched.forEach(o=>synced.set(o.id,{acc:ac.id,k:'t',m:o.d.slice(0,7),v:JSON.stringify(o)}));
+ need.forEach(ym=>loaded.add(ac.id+'|'+ym));
+ draw();
+}
 async function loadCloud(u){const col=db.collection('users').doc(u.uid);const d=await col.get();
  if(!d.exists)return null;const x=d.data();
  if(x.data&&!x.meta)return{m:JSON.parse(x.data),legacy:true};
  if(!x.meta)return null;
- const m=JSON.parse(x.meta);m.accs.forEach(a=>{a.tx=[];a.debts=[]});
- const its=await col.collection('items').get();
- its.forEach(i=>{const v=i.data();const a=m.accs.find(a=>a.id===v.acc);if(a)(v.k==='t'?a.tx:a.debts).push(JSON.parse(v.v))});
- return{m};}
+ const m=JSON.parse(x.meta),items=col.collection('items');
+ m.accs.forEach(a=>{a.tx=[];a.debts=[]});
+ if(m.ver!==2){const all=await items.get();
+  all.forEach(i=>{const v=i.data();const a=m.accs.find(a=>a.id===v.acc);if(!a)return;const o=JSON.parse(v.v);(v.k==='t'?a.tx:a.debts).push(o)});
+  m.accs.forEach(a=>a.bal=a.tx.reduce((s,t)=>s+(t.t==='i'?t.a:-t.a),0));
+  return{m,legacy:true};}
+ const now=ymNow();
+ const tx=await items.where('m','==',now).get();
+ tx.forEach(i=>{const v=i.data();const a=m.accs.find(a=>a.id===v.acc);if(a&&v.k==='t')a.tx.push(JSON.parse(v.v))});
+ const dd=await items.where('k','==','d').get();
+ dd.forEach(i=>{const v=i.data();const a=m.accs.find(a=>a.id===v.acc);if(a)a.debts.push(JSON.parse(v.v))});
+ return{m,now};}
 function boot(){apply();
 if(!live){try{const l=JSON.parse(localStorage.getItem(KEY+UID));if(l&&l.accs)S=l}catch(e){}draw();return}
 firebase.initializeApp(FB);au=firebase.auth();db=firebase.firestore();
 au.onAuthStateChanged(async u=>{user=u;
- if(!u){UID='anon';S=defaults();synced=new Map();lastMeta='';authDraw();return}
+ if(!u){UID='anon';S=defaults();synced=new Map();lastMeta='';loaded=new Set();authDraw();return}
  UID=u.uid;let l=null;try{l=JSON.parse(localStorage.getItem(KEY+UID))}catch(e){}
  let c=null;try{c=await loadCloud(u)}catch(e){}
- const clean=!!(c&&!c.legacy);
  if(c)l=c.m;
- if(clean){synced=itemsOf();lastMeta=metaOf()}else{synced=new Map();lastMeta=''}
+ const clean=!!(c&&!c.legacy);
+ if(!clean&&l&&l.accs)l.accs.forEach(a=>{if(a.bal==null)a.bal=a.tx.reduce((s,t)=>s+(t.t==='i'?t.a:-t.a),0)});
+ loaded=new Set();
+ if(clean){synced=itemsOf();lastMeta=metaOf();l.accs.forEach(a=>loaded.add(a.id+'|'+c.now))}else{synced=new Map();lastMeta=''}
  const fresh=!(l&&l.accs);
  S=fresh?defaults(u.displayName||(u.email||'').split('@')[0]):l;
  page=pages()[0];draw();
@@ -215,5 +248,6 @@ au.onAuthStateChanged(async u=>{user=u;
 });}
 boot();
 </script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))</script>
 </body>
 </html>
