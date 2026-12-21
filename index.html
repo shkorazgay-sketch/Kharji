@@ -180,7 +180,7 @@ document.getElementById('app').innerHTML=V[page]()+(page==='home'?'':'')+`<nav c
 function addTx(t){const cs=A().cats.filter(c=>c.t===t);
 sheet(`<h3>${T(t==='i'?'inc':'exp')}</h3><label>${T('amt')}</label><input class="in" id="fa" type="number" inputmode="numeric" autofocus><label>${T('cat')}</label><select class="in" id="fc">${cs.map(c=>`<option value="${c.id}">${c.e} ${esc(c.n)}</option>`).join('')}</select><label>${T('date')}</label><input class="in" id="fd" type="date" value="${ymd(now)}"><label>${T('note')}</label><input class="in" id="fn"><div class="acts"><button class="btn g" onclick="close()">${T('cancel')}</button><button class="btn ${t}" onclick="saveTx('${t}')">${T('save')}</button></div>`)}
 function saveTx(t){const v=+fa.value;if(!v||v<=0)return fa.focus();const ac=A();ac.tx.push({id:uid_(),t,a:v,c:fc.value,d:fd.value,n:fn.value.trim()});ac.bal=(ac.bal||0)+(t==='i'?v:-v);save();close();draw()}
-function delTx(id){const ac=A();const x=ac.tx.find(t=>t.id===id);if(x)ac.bal=(ac.bal||0)-(x.t==='i'?x.a:-x.a);ac.tx=ac.tx.filter(t=>t.id!==id);save();flushNow();draw()}
+function delTx(id){deleted.add(id);const ac=A();const x=ac.tx.find(t=>t.id===id);if(x)ac.bal=(ac.bal||0)-(x.t==='i'?x.a:-x.a);ac.tx=ac.tx.filter(t=>t.id!==id);save();flushNow();draw()}
 let pc=COL[0],pe=EMO[0];
 function addCat(){pc=COL[0];pe=EMO[0];sheet(`<h3>${T('newCat')}</h3><label>${T('name')}</label><input class="in" id="cn"><label>${T('color')}</label><div class="sw">${COL.map((c,k)=>`<i style="background:${c}" class="${k?'':'on'}" onclick="pc='${c}';pick(this)"></i>`).join('')}</div><label>${T('icon')}</label><div class="sw ems">${EMO.map((e,k)=>`<i class="${k?'':'on'}" onclick="pe='${e}';pick(this)">${e}</i>`).join('')}</div><div class="acts"><button class="btn g" onclick="close()">${T('cancel')}</button><button class="btn" onclick="saveCat()">${T('save')}</button></div>`)}
 function pick(el){[...el.parentNode.children].forEach(x=>x.classList.remove('on'));el.classList.add('on')}
@@ -227,7 +227,7 @@ async function delUser(){if(!user||!db)return;
 const ymOf=(y,m)=>y+'-'+String(m+1).padStart(2,'0');
 const ymNow=()=>{const d=new Date();return ymOf(d.getFullYear(),d.getMonth())};
 const ymList=(a,b)=>{const o=[];let y=+a.slice(0,4),m=+a.slice(5,7)-1;const e=+b.slice(0,4)*12+(+b.slice(5,7)-1);while(y*12+m<=e){o.push(ymOf(y,m));if(++m>11){m=0;y++}}return o};
-let loaded=new Set();
+let loaded=new Set(),deleted=new Set();
 function ensureView(){if(page==='home')ensure(ymOf(Y,M),ymOf(Y,M));else if(page==='rep')ensure(from.slice(0,7),to.slice(0,7))}
 async function ensure(a,b){if(!db||!user||!A())return;const ac=A();
  const need=ymList(a,b).filter(ym=>!loaded.has(ac.id+'|'+ym));if(!need.length)return;
@@ -236,7 +236,7 @@ async function ensure(a,b){if(!db||!user||!A())return;const ac=A();
  const snap=await db.collection('users').doc(user.uid).collection('items').where('m','>=',need[0]).where('m','<=',need[need.length-1]).get();
  snap.forEach(i=>{const v=i.data();if(v.k!=='t'||v.acc!==ac.id)return;const o=JSON.parse(v.v);if(set.has(o.d.slice(0,7)))fetched.push(o)});
  const pend=ac.tx.filter(t=>set.has(t.d.slice(0,7))&&!synced.has(t.id));
- ac.tx=ac.tx.filter(t=>!set.has(t.d.slice(0,7))).concat(fetched,pend);
+ ac.tx=ac.tx.filter(t=>!set.has(t.d.slice(0,7))).concat(fetched,pend).filter(t=>!deleted.has(t.id));
  fetched.forEach(o=>synced.set(o.id,{acc:ac.id,k:'t',m:o.d.slice(0,7),v:JSON.stringify(o)}));
  need.forEach(ym=>loaded.add(ac.id+'|'+ym));
  draw();
