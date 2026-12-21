@@ -117,8 +117,11 @@ async function flush(){if(!db||!user)return;
   if(n)await batch.commit();
   lastMeta=meta;synced=cur;
  }catch(e){toast('هاوکاتکردن سەرنەکەوت')}}
+const flushNow=()=>{clearTimeout(timer);chain=chain.then(flush);return chain};
 const save=()=>{try{localStorage.setItem(KEY+UID,JSON.stringify(S))}catch(e){}
-if(db&&user){clearTimeout(timer);timer=setTimeout(()=>{chain=chain.then(flush)},400)}};
+if(db&&user){clearTimeout(timer);timer=setTimeout(flushNow,150)}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flushNow()});
+addEventListener('pagehide',flushNow);
 S=defaults();
 const A=()=>S.accs.find(a=>a.id===S.cur)||S.accs[0];
 const T=k=>(L[S.lang]||L.ku)[k];
@@ -177,7 +180,7 @@ document.getElementById('app').innerHTML=V[page]()+(page==='home'?'':'')+`<nav c
 function addTx(t){const cs=A().cats.filter(c=>c.t===t);
 sheet(`<h3>${T(t==='i'?'inc':'exp')}</h3><label>${T('amt')}</label><input class="in" id="fa" type="number" inputmode="numeric" autofocus><label>${T('cat')}</label><select class="in" id="fc">${cs.map(c=>`<option value="${c.id}">${c.e} ${esc(c.n)}</option>`).join('')}</select><label>${T('date')}</label><input class="in" id="fd" type="date" value="${ymd(now)}"><label>${T('note')}</label><input class="in" id="fn"><div class="acts"><button class="btn g" onclick="close()">${T('cancel')}</button><button class="btn ${t}" onclick="saveTx('${t}')">${T('save')}</button></div>`)}
 function saveTx(t){const v=+fa.value;if(!v||v<=0)return fa.focus();const ac=A();ac.tx.push({id:uid_(),t,a:v,c:fc.value,d:fd.value,n:fn.value.trim()});ac.bal=(ac.bal||0)+(t==='i'?v:-v);save();close();draw()}
-function delTx(id){const ac=A();const x=ac.tx.find(t=>t.id===id);if(x)ac.bal=(ac.bal||0)-(x.t==='i'?x.a:-x.a);ac.tx=ac.tx.filter(t=>t.id!==id);save();draw()}
+function delTx(id){const ac=A();const x=ac.tx.find(t=>t.id===id);if(x)ac.bal=(ac.bal||0)-(x.t==='i'?x.a:-x.a);ac.tx=ac.tx.filter(t=>t.id!==id);save();flushNow();draw()}
 let pc=COL[0],pe=EMO[0];
 function addCat(){pc=COL[0];pe=EMO[0];sheet(`<h3>${T('newCat')}</h3><label>${T('name')}</label><input class="in" id="cn"><label>${T('color')}</label><div class="sw">${COL.map((c,k)=>`<i style="background:${c}" class="${k?'':'on'}" onclick="pc='${c}';pick(this)"></i>`).join('')}</div><label>${T('icon')}</label><div class="sw ems">${EMO.map((e,k)=>`<i class="${k?'':'on'}" onclick="pe='${e}';pick(this)">${e}</i>`).join('')}</div><div class="acts"><button class="btn g" onclick="close()">${T('cancel')}</button><button class="btn" onclick="saveCat()">${T('save')}</button></div>`)}
 function pick(el){[...el.parentNode.children].forEach(x=>x.classList.remove('on'));el.classList.add('on')}
